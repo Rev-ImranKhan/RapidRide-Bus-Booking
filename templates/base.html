@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}RapidRide Bus{% endblock %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+<style>
+  :root {
+    --primary: #0f172a;
+    --accent: #f97316;
+    --accent2: #3b82f6;
+    --surface: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --success: #22c55e;
+    --danger: #ef4444;
+    --sidebar-w: 255px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Space Grotesk', sans-serif; background: var(--surface); color: var(--text); min-height: 100vh; }
+
+  .sidebar {
+    position: fixed; top: 0; left: 0; height: 100vh;
+    width: var(--sidebar-w); background: var(--primary);
+    display: flex; flex-direction: column; z-index: 100;
+  }
+  .sidebar-brand { padding: 22px 20px 16px; border-bottom: 1px solid rgba(255,255,255,0.06); display: flex; align-items: center; gap: 12px; }
+  .brand-icon { width: 40px; height: 40px; background: var(--accent); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+  .brand-name { font-size: 18px; font-weight: 800; color: #fff; letter-spacing: -0.3px; }
+  .brand-sub { font-size: 9px; color: rgba(255,255,255,0.3); letter-spacing: 2px; text-transform: uppercase; margin-top: 1px; }
+
+  .nav-label { padding: 14px 20px 4px; font-size: 9px; color: rgba(255,255,255,0.25); letter-spacing: 2px; text-transform: uppercase; }
+  .sidebar-nav { flex: 1; padding: 6px 12px; overflow-y: auto; }
+  .sidebar-nav a { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; color: rgba(255,255,255,0.55); text-decoration: none; font-size: 14px; font-weight: 500; margin-bottom: 2px; transition: all 0.18s; }
+  .sidebar-nav a i { font-size: 16px; width: 20px; }
+  .sidebar-nav a:hover { background: rgba(255,255,255,0.06); color: #fff; }
+  .sidebar-nav a.active { background: var(--accent); color: #fff; }
+
+  .sidebar-footer { padding: 14px 16px; border-top: 1px solid rgba(255,255,255,0.06); }
+  .user-pill { display: flex; align-items: center; gap: 10px; }
+  .user-avatar { width: 36px; height: 36px; border-radius: 10px; background: var(--accent2); display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: #fff; }
+  .user-name { font-size: 13px; font-weight: 600; color: #fff; }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.35); text-transform: capitalize; }
+  .logout-link { margin-left: auto; color: rgba(255,255,255,0.35); font-size: 18px; text-decoration: none; transition: color 0.2s; }
+  .logout-link:hover { color: var(--danger); }
+
+  .main-content { margin-left: var(--sidebar-w); padding: 32px; min-height: 100vh; }
+  .topbar { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 28px; }
+  .topbar h1 { font-size: 27px; font-weight: 800; letter-spacing: -0.5px; }
+  .page-sub { font-size: 13px; color: var(--muted); margin-top: 3px; }
+
+  .stat-card { background: var(--card); border-radius: 16px; padding: 22px; border: 1px solid var(--border); transition: transform 0.2s, box-shadow 0.2s; }
+  .stat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(15,23,42,0.08); }
+  .stat-icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin-bottom: 14px; }
+  .stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 600; }
+  .stat-value { font-size: 30px; font-weight: 800; margin-top: 4px; }
+
+  .card-box { background: var(--card); border-radius: 16px; border: 1px solid var(--border); overflow: hidden; }
+  .card-box-header { padding: 18px 22px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .card-box-header h5 { font-size: 15px; font-weight: 700; margin: 0; }
+
+  .data-table { width: 100%; border-collapse: collapse; }
+  .data-table th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); padding: 12px 18px; border-bottom: 2px solid var(--border); font-weight: 600; }
+  .data-table td { padding: 13px 18px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: rgba(15,23,42,0.015); }
+
+  .badge-confirmed  { background: #dcfce7; color: #15803d; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-cancelled  { background: #fee2e2; color: #b91c1c; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-scheduled  { background: #dbeafe; color: #1d4ed8; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-completed  { background: #f3f4f6; color: #6b7280; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-open       { background: #fef9c3; color: #a16207; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-resolved   { background: #dcfce7; color: #15803d; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-AC-Sleeper { background: #f5f3ff; color: #6d28d9; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-AC-Seater  { background: #eff6ff; color: #1d4ed8; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+  .badge-Non-AC-Seater { background: #f0fdf4; color: #15803d; font-size: 11px; padding: 3px 10px; border-radius: 20px; font-weight: 600; }
+
+  .form-label { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+  .form-control, .form-select { border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 14px; font-size: 14px; transition: border-color 0.2s; }
+  .form-control:focus, .form-select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(249,115,22,0.1); outline: none; }
+
+  .btn-primary-custom { background: var(--primary); color: #fff; border: none; padding: 11px 24px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+  .btn-primary-custom:hover { background: #1e293b; transform: translateY(-1px); color: #fff; }
+  .btn-accent { background: var(--accent); color: #fff; border: none; padding: 11px 24px; border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.2s; display: inline-flex; align-items: center; gap: 8px; text-decoration: none; }
+  .btn-accent:hover { background: #ea6c0a; color: #fff; }
+
+  .alert { border-radius: 12px; border: none; font-size: 14px; }
+  .flash-container { position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px; }
+
+  /* SEAT MAP */
+  .seat-map { display: grid; grid-template-columns: repeat(4, 48px); gap: 8px; justify-content: center; }
+  .seat { width: 48px; height: 44px; border-radius: 10px 10px 6px 6px; border: 2px solid; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; cursor: pointer; transition: all 0.15s; position: relative; }
+  .seat.available { background: #f0fdf4; border-color: #22c55e; color: #15803d; }
+  .seat.available:hover { background: #22c55e; color: #fff; transform: scale(1.05); }
+  .seat.booked { background: #fee2e2; border-color: #ef4444; color: #b91c1c; cursor: not-allowed; }
+  .seat.selected { background: var(--accent); border-color: var(--accent); color: #fff; transform: scale(1.05); }
+  .seat-aisle { width: 20px; }
+
+  /* TICKET */
+  .ticket-card { background: var(--primary); border-radius: 20px; padding: 28px; color: #fff; position: relative; overflow: hidden; }
+  .ticket-card::before { content: ''; position: absolute; right: -30px; top: -30px; width: 160px; height: 160px; background: rgba(249,115,22,0.1); border-radius: 50%; }
+
+  /* ROUTE STOPS */
+  .stop-line { display: flex; align-items: center; gap: 0; }
+  .stop-dot { width: 12px; height: 12px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+  .stop-line-bar { flex: 1; height: 2px; background: var(--border); }
+</style>
+{% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="flash-container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}
+      <div class="alert alert-{{ 'success' if cat=='success' else 'danger' if cat=='danger' else 'info' if cat=='info' else 'warning' }} alert-dismissible fade show shadow-sm">
+        {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+</div>
+
+{% if session.user_id %}
+<div class="sidebar">
+  <div class="sidebar-brand">
+    <div class="brand-icon">🚌</div>
+    <div>
+      <div class="brand-name">RapidRide</div>
+      <div class="brand-sub">Bus Management</div>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    {% if session.role == 'admin' %}
+      <div class="nav-label">Overview</div>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+      <div class="nav-label">Operations</div>
+      <a href="{{ url_for('trips') }}" class="{{ 'active' if request.endpoint=='trips' }}"><i class="bi bi-calendar3"></i> Trips</a>
+      <a href="{{ url_for('add_trip') }}" class="{{ 'active' if request.endpoint=='add_trip' }}"><i class="bi bi-plus-circle"></i> Add Trip</a>
+      <a href="{{ url_for('bus_routes') }}" class="{{ 'active' if request.endpoint=='bus_routes' }}"><i class="bi bi-map"></i> Routes</a>
+      <a href="{{ url_for('buses') }}" class="{{ 'active' if request.endpoint=='buses' }}"><i class="bi bi-bus-front"></i> Buses</a>
+      <div class="nav-label">People</div>
+      <a href="{{ url_for('passengers') }}" class="{{ 'active' if request.endpoint=='passengers' }}"><i class="bi bi-people"></i> Passengers</a>
+      <a href="{{ url_for('add_passenger') }}" class="{{ 'active' if request.endpoint=='add_passenger' }}"><i class="bi bi-person-plus"></i> Add Passenger</a>
+    {% elif session.role == 'driver' %}
+      <div class="nav-label">My Work</div>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}"><i class="bi bi-grid-1x2"></i> My Trips</a>
+    {% else %}
+      <div class="nav-label">Travel</div>
+      <a href="{{ url_for('dashboard') }}" class="{{ 'active' if request.endpoint=='dashboard' }}"><i class="bi bi-grid-1x2"></i> My Tickets</a>
+      <a href="{{ url_for('search_trips') }}" class="{{ 'active' if request.endpoint=='search_trips' }}"><i class="bi bi-search"></i> Search Buses</a>
+      <a href="{{ url_for('complaint') }}" class="{{ 'active' if request.endpoint=='complaint' }}"><i class="bi bi-chat-left-text"></i> Complaints</a>
+    {% endif %}
+  </nav>
+  <div class="sidebar-footer">
+    <div class="user-pill">
+      <div class="user-avatar">{{ session.name[0] }}</div>
+      <div><div class="user-name">{{ session.name }}</div><div class="user-role">{{ session.role }}</div></div>
+      <a href="{{ url_for('logout') }}" class="logout-link"><i class="bi bi-box-arrow-right"></i></a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="{% if session.user_id %}main-content{% endif %}">{% block content %}{% endblock %}</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"></head>
+<body style="margin:0;padding:0;background:#f1f5f9;font-family:'Helvetica Neue',Arial,sans-serif;">
+<table width="100%" cellpadding="0" cellspacing="0" style="background:#f1f5f9;padding:40px 20px;">
+  <tr><td align="center">
+    <table width="580" cellpadding="0" cellspacing="0" style="background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(15,23,42,0.08);">
+
+      <!-- HEADER -->
+      <tr><td style="background:#0f172a;padding:32px 40px;text-align:center;">
+        <div style="font-size:36px;margin-bottom:8px;">🎫</div>
+        <div style="font-family:Arial,sans-serif;font-size:24px;font-weight:900;color:#fff;letter-spacing:-0.5px;">RapidRide</div>
+        <div style="color:rgba(255,255,255,0.35);font-size:10px;letter-spacing:2px;text-transform:uppercase;margin-top:3px;">Booking Confirmed</div>
+      </td></tr>
+
+      <!-- ROUTE BANNER -->
+      <tr><td style="background:#f97316;padding:20px 40px;text-align:center;">
+        <div style="font-size:28px;font-weight:900;color:#fff;letter-spacing:-0.5px;">
+          {{ from_city }} &nbsp;→&nbsp; {{ to_city }}
+        </div>
+        <div style="color:rgba(255,255,255,0.75);font-size:14px;margin-top:4px;">{{ travel_date }} · Departs {{ departure }}</div>
+      </td></tr>
+
+      <!-- DETAILS -->
+      <tr><td style="padding:32px 40px;">
+        <p style="font-size:15px;color:#0f172a;margin:0 0 20px;">Hi <strong>{{ name }}</strong>, your ticket is confirmed! 🚌</p>
+
+        <table width="100%" cellpadding="0" cellspacing="0" style="background:#f8fafc;border-radius:14px;overflow:hidden;margin-bottom:24px;">
+          <tr style="background:#0f172a;">
+            <td colspan="2" style="padding:12px 20px;font-size:11px;color:rgba(255,255,255,0.5);text-transform:uppercase;letter-spacing:1.5px;">Trip Details</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 20px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;">Ticket Number</td>
+            <td style="padding:12px 20px;font-size:15px;font-weight:800;color:#f97316;text-align:right;border-bottom:1px solid #e2e8f0;font-family:monospace;">{{ ticket_no }}</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 20px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;">Seat Number</td>
+            <td style="padding:12px 20px;font-size:16px;font-weight:800;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;">{{ seat_no }}</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 20px;font-size:13px;color:#64748b;border-bottom:1px solid #e2e8f0;">Bus</td>
+            <td style="padding:12px 20px;font-size:13px;font-weight:700;color:#0f172a;text-align:right;border-bottom:1px solid #e2e8f0;">{{ bus_name }} · {{ bus_no }}</td>
+          </tr>
+          <tr>
+            <td style="padding:12px 20px;font-size:13px;color:#64748b;">Fare Paid</td>
+            <td style="padding:12px 20px;font-size:20px;font-weight:800;color:#f97316;text-align:right;">₹{{ fare|int }}</td>
+          </tr>
+        </table>
+
+        <!-- QR CODE -->
+        {% if qr_data %}
+        <table width="100%" cellpadding="0" cellspacing="0" style="margin-bottom:24px;">
+          <tr><td align="center">
+            <div style="background:#f8fafc;border-radius:14px;padding:20px;display:inline-block;border:1.5px solid #e2e8f0;">
+              <div style="font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px;text-align:center;">Your Boarding QR Code</div>
+              <img src="data:image/png;base64,{{ qr_data }}" width="130" height="130" alt="QR Code" style="display:block;">
+              <div style="font-size:11px;color:#94a3b8;margin-top:8px;text-align:center;">Show this at boarding</div>
+            </div>
+          </td></tr>
+        </table>
+        {% endif %}
+
+        <div style="background:#fff7ed;border-radius:12px;padding:14px 20px;border-left:4px solid #f97316;font-size:13px;color:#64748b;line-height:1.6;">
+          <strong style="color:#0f172a;">Travel Tips:</strong> Arrive 15 minutes early · Carry a valid photo ID · No refund on cancellation after departure
+        </div>
+      </td></tr>
+
+      <tr><td style="background:#f8fafc;padding:18px 40px;border-top:1px solid #e2e8f0;">
+        <p style="font-size:11px;color:#94a3b8;margin:0;text-align:center;">© 2024 RapidRide Bus Management · Automated Ticket</p>
+      </td></tr>
+    </table>
+  </td></tr>
+</table>
+</body></html>

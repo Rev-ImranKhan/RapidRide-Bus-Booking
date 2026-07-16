@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block title %}Buses — RapidRide{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1>Buses</h1><div class="page-sub">{{ buses|length }} buses in fleet</div></div></div>
+<div class="card-box">
+  <div class="card-box-header"><h5><i class="bi bi-bus-front me-2" style="color:var(--accent);"></i>Fleet Overview</h5></div>
+  <table class="data-table">
+    <thead><tr><th>Bus No</th><th>Name</th><th>Type</th><th>Seats</th><th>Amenities</th><th>Driver</th><th>Action</th></tr></thead>
+    <tbody>
+      {% for b in buses %}
+      <tr>
+        <td style="font-family:monospace;font-weight:700;">{{ b.bus_no }}</td>
+        <td style="font-weight:600;">{{ b.bus_name }}</td>
+        <td><span class="badge-{{ b.bus_type|replace(' ','-') }}">{{ b.bus_type }}</span></td>
+        <td>{{ b.total_seats }}</td>
+        <td style="font-size:12px;color:var(--muted);max-width:180px;">{{ b.amenities }}</td>
+        <td style="font-weight:500;">{{ b.driver_name or '—' }}</td>
+        <td>
+          <form method="POST" action="{{ url_for('assign_driver') }}" style="display:flex;gap:6px;">
+            <input type="hidden" name="bus_id" value="{{ b.id }}">
+            <select name="driver_id" class="form-select" style="font-size:12px;padding:5px 8px;width:130px;">
+              {% for d in drivers %}<option value="{{ d.id }}" {% if b.driver_id==d.id %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+            </select>
+            <button type="submit" class="btn-primary-custom" style="padding:6px 12px;font-size:12px;">Assign</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

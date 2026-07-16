@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — RapidRide{% endblock %}
+{% block extra_css %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div><h1>Dashboard</h1><div class="page-sub">Welcome back, {{ session.name }}</div></div>
+  <a href="{{ url_for('add_trip') }}" class="btn-primary-custom" style="text-decoration:none;"><i class="bi bi-plus-circle"></i> Schedule Trip</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fff7ed;"><i class="bi bi-bus-front" style="color:#f97316;"></i></div>
+      <div class="stat-label">Total Buses</div>
+      <div class="stat-value">{{ total_buses }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#eff6ff;"><i class="bi bi-map" style="color:#3b82f6;"></i></div>
+      <div class="stat-label">Routes</div>
+      <div class="stat-value">{{ total_routes }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#f0fdf4;"><i class="bi bi-people" style="color:#22c55e;"></i></div>
+      <div class="stat-label">Passengers</div>
+      <div class="stat-value">{{ total_passengers }}</div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="stat-card">
+      <div class="stat-icon" style="background:#fefce8;"><i class="bi bi-currency-rupee" style="color:#a16207;"></i></div>
+      <div class="stat-label">Total Revenue</div>
+      <div class="stat-value" style="font-size:22px;">₹{{ "{:,.0f}".format(total_revenue) }}</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-7">
+    <div class="card-box">
+      <div class="card-box-header"><h5><i class="bi bi-graph-up me-2" style="color:var(--accent);"></i>Revenue — Last 7 Days</h5></div>
+      <div style="padding:20px;"><canvas id="revenueChart" height="210"></canvas></div>
+    </div>
+  </div>
+  <div class="col-md-5">
+    <div class="card-box h-100">
+      <div class="card-box-header"><h5><i class="bi bi-bar-chart me-2" style="color:var(--accent2);"></i>Seat Occupancy by Route</h5></div>
+      <div style="padding:20px;"><canvas id="occupancyChart" height="210"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-md-8">
+    <div class="card-box">
+      <div class="card-box-header"><h5><i class="bi bi-ticket-perforated me-2"></i>Recent Bookings</h5></div>
+      <table class="data-table">
+        <thead><tr><th>Passenger</th><th>Route</th><th>Bus</th><th>Ticket</th><th>Fare</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for b in recent_bookings %}
+          <tr>
+            <td style="font-weight:600;">{{ b.passenger_name }}</td>
+            <td style="font-size:13px;">{{ b.from_city }} → {{ b.to_city }}</td>
+            <td style="font-size:12px;color:var(--muted);">{{ b.bus_no }}</td>
+            <td style="font-size:12px;font-family:monospace;">{{ b.ticket_no }}</td>
+            <td style="font-weight:600;">₹{{ b.fare }}</td>
+            <td><span class="badge-{{ b.status }}">{{ b.status|title }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card-box">
+      <div class="card-box-header">
+        <h5><i class="bi bi-chat-left-text me-2" style="color:var(--danger);"></i>Open Complaints ({{ open_complaints|length }})</h5>
+      </div>
+      {% for c in open_complaints %}
+      <div style="padding:14px 20px;border-bottom:1px solid var(--border);">
+        <div style="font-weight:700;font-size:13px;margin-bottom:3px;">{{ c.subject }}</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:8px;">{{ c.name }} · {{ c.created_at[:10] }}</div>
+        <form method="POST" action="{{ url_for('resolve_complaint', cid=c.id) }}">
+          <button type="submit" style="font-size:12px;padding:4px 12px;border-radius:8px;background:#dcfce7;color:#15803d;border:none;cursor:pointer;font-weight:600;">Mark Resolved</button>
+        </form>
+      </div>
+      {% endfor %}
+      {% if not open_complaints %}<div style="padding:24px;text-align:center;color:var(--muted);">No open complaints 🎉</div>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+fetch('/api/revenue-weekly').then(r=>r.json()).then(data=>{
+  new Chart(document.getElementById('revenueChart'),{
+    type:'line',
+    data:{labels:data.map(d=>d.date),datasets:[{label:'Revenue ₹',data:data.map(d=>d.revenue),borderColor:'#f97316',backgroundColor:'rgba(249,115,22,0.08)',borderWidth:2.5,pointBackgroundColor:'#f97316',pointRadius:5,tension:0.4,fill:true}]},
+    options:{responsive:true,plugins:{legend:{display:false}},scales:{y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>'₹'+v}},x:{grid:{display:false}}}}
+  });
+});
+fetch('/api/occupancy').then(r=>r.json()).then(data=>{
+  new Chart(document.getElementById('occupancyChart'),{
+    type:'bar',
+    data:{labels:data.map(d=>d.route),datasets:[{label:'Bookings',data:data.map(d=>d.bookings),backgroundColor:'rgba(59,130,246,0.15)',borderColor:'#3b82f6',borderWidth:2,borderRadius:6}]},
+    options:{indexAxis:'y',responsive:true,plugins:{legend:{display:false}},scales:{x:{grid:{color:'#f1f5f9'},ticks:{stepSize:1}},y:{grid:{display:false},ticks:{font:{size:11}}}}}
+  });
+});
+</script>
+{% endblock %}

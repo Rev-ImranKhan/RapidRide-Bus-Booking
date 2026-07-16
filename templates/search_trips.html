@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Search Buses — RapidRide{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1>Search Buses</h1><div class="page-sub">Find the best bus for your journey</div></div></div>
+
+<div class="card-box mb-4 p-4">
+  <form method="POST">
+    <div class="row g-3 align-items-end">
+      <div class="col-md-3">
+        <label class="form-label">From</label>
+        <select name="from_city" class="form-select" required>
+          <option value="">Select city...</option>
+          {% for c in cities %}<option value="{{ c.city }}" {% if c.city==from_city %}selected{% endif %}>{{ c.city }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">To</label>
+        <select name="to_city" class="form-select" required>
+          <option value="">Select city...</option>
+          {% for c in cities %}<option value="{{ c.city }}" {% if c.city==to_city %}selected{% endif %}>{{ c.city }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <label class="form-label">Travel Date</label>
+        <input type="date" name="travel_date" class="form-control" value="{{ travel_date }}" min="{{ today_str }}" required>
+      </div>
+      <div class="col-md-3">
+        <button type="submit" class="btn-primary-custom w-100"><i class="bi bi-search"></i> Search Buses</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+{% if results %}
+<div style="font-size:14px;color:var(--muted);margin-bottom:16px;font-weight:600;">{{ results|length }} bus(es) found for {{ from_city }} → {{ to_city }}</div>
+{% for t in results %}
+<div class="card-box mb-3">
+  <div style="padding:22px;">
+    <div class="row align-items-center">
+      <div class="col-md-4">
+        <div style="font-weight:800;font-size:18px;margin-bottom:4px;">{{ t.from_city }} <span style="color:var(--accent);">→</span> {{ t.to_city }}</div>
+        <div style="font-size:13px;color:var(--muted);">{{ t.bus_name }} · {{ t.bus_no }}</div>
+        <span class="badge-{{ t.bus_type|replace(' ','-') }}" style="margin-top:6px;display:inline-block;">{{ t.bus_type }}</span>
+      </div>
+      <div class="col-md-3">
+        <div style="display:flex;gap:16px;">
+          <div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;">Departs</div><div style="font-size:20px;font-weight:800;">{{ t.departure_time }}</div></div>
+          <div style="display:flex;align-items:center;color:var(--muted);">→</div>
+          <div><div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;">Arrives</div><div style="font-size:20px;font-weight:800;">{{ t.arrival_time }}</div></div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);margin-top:4px;">{{ t.distance_km }} km</div>
+      </div>
+      <div class="col-md-2">
+        <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.8px;">Seats Left</div>
+        <div style="font-size:22px;font-weight:800;color:{% if t.total_seats - t.booked_count <= 5 %}var(--danger){% else %}var(--success){% endif %};">
+          {{ t.total_seats - t.booked_count }}
+        </div>
+        <div style="font-size:11px;color:var(--muted);">of {{ t.total_seats }}</div>
+      </div>
+      <div class="col-md-2 text-center">
+        <div style="font-size:28px;font-weight:800;color:var(--accent);">₹{{ t.base_fare|int }}</div>
+        <div style="font-size:11px;color:var(--muted);">per seat</div>
+      </div>
+      <div class="col-md-1 text-end">
+        {% if t.total_seats - t.booked_count > 0 %}
+        <a href="{{ url_for('select_seat', trip_id=t.id) }}" class="btn-accent" style="text-decoration:none;padding:10px 18px;font-size:13px;">Book</a>
+        {% else %}
+        <span style="background:#fee2e2;color:#b91c1c;padding:8px 14px;border-radius:10px;font-size:13px;font-weight:600;">Full</span>
+        {% endif %}
+      </div>
+    </div>
+    {% if t.amenities %}
+    <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);display:flex;flex-wrap:wrap;gap:8px;">
+      {% for am in t.amenities.split(',') %}
+      <span style="background:#f1f5f9;color:var(--muted);font-size:11px;padding:3px 10px;border-radius:20px;">{{ am.strip() }}</span>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <!-- ROUTE STOPS -->
+    {% if t.stops %}
+    <div style="margin-top:12px;font-size:12px;color:var(--muted);">
+      <i class="bi bi-geo-alt me-1" style="color:var(--accent);"></i>
+      <strong style="color:var(--text);">{{ t.from_city }}</strong>
+      {% for stop in t.stops.split(',') %}
+      <span style="margin:0 6px;">→</span><span>{{ stop.strip() }}</span>
+      {% endfor %}
+      <span style="margin:0 6px;">→</span><strong style="color:var(--text);">{{ t.to_city }}</strong>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endfor %}
+
+{% elif request.method == 'POST' %}
+<div class="card-box" style="padding:48px;text-align:center;color:var(--muted);">
+  <i class="bi bi-bus-front" style="font-size:48px;display:block;margin-bottom:16px;opacity:0.2;"></i>
+  <div style="font-size:16px;font-weight:600;">No buses found for this route & date</div>
+  <div style="font-size:13px;margin-top:6px;">Try a different date or route</div>
+</div>
+{% endif %}
+{% endblock %}

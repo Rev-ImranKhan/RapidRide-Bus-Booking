@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% block title %}Complaints — RapidRide{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1>Complaints & Feedback</h1><div class="page-sub">We value your feedback</div></div></div>
+<div class="row g-3">
+  <div class="col-md-5">
+    <div class="card-box p-4">
+      <h5 class="mb-3" style="font-size:15px;"><i class="bi bi-chat-left-text me-2" style="color:var(--accent);"></i>Submit a Complaint</h5>
+      <form method="POST">
+        <div class="mb-3"><label class="form-label">Subject</label>
+          <select name="subject" class="form-select">
+            <option>Bus was late</option><option>AC not working</option><option>Driver behaviour</option>
+            <option>Seat issue</option><option>Cleanliness</option><option>Other</option>
+          </select>
+        </div>
+        <div class="mb-4"><label class="form-label">Details</label><textarea name="message" class="form-control" rows="4" required placeholder="Describe your issue in detail..."></textarea></div>
+        <button type="submit" class="btn-accent w-100"><i class="bi bi-send"></i> Submit Complaint</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-7">
+    <div class="card-box">
+      <div class="card-box-header"><h5><i class="bi bi-clock-history me-2"></i>My Complaints</h5></div>
+      {% if my_complaints %}
+      <table class="data-table">
+        <thead><tr><th>Subject</th><th>Date</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for c in my_complaints %}
+          <tr>
+            <td><div style="font-weight:600;">{{ c.subject }}</div><div style="font-size:12px;color:var(--muted);">{{ c.message[:60] }}...</div></td>
+            <td style="font-size:13px;color:var(--muted);">{{ c.created_at[:10] }}</td>
+            <td><span class="badge-{{ c.status }}">{{ c.status|title }}</span></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% else %}
+      <div style="padding:32px;text-align:center;color:var(--muted);">No complaints submitted yet</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

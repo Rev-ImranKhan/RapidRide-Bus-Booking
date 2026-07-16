@@ -1,0 +1,32 @@
+{% extends "base.html" %}{% block title %}Trips — RapidRide{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div><h1>All Trips</h1><div class="page-sub">{{ trips|length }} trips scheduled</div></div>
+  <a href="{{ url_for('add_trip') }}" class="btn-primary-custom" style="text-decoration:none;"><i class="bi bi-plus-circle"></i> Schedule Trip</a>
+</div>
+<div class="card-box">
+  <table class="data-table">
+    <thead><tr><th>Route</th><th>Bus</th><th>Driver</th><th>Date</th><th>Departure</th><th>Occupancy</th><th>Status</th></tr></thead>
+    <tbody>
+      {% for t in trips %}
+      <tr>
+        <td style="font-weight:700;">{{ t.from_city }} → {{ t.to_city }}</td>
+        <td><div style="font-weight:600;font-size:13px;">{{ t.bus_name }}</div><div style="font-size:11px;color:var(--muted);">{{ t.bus_no }}</div></td>
+        <td style="font-size:13px;">{{ t.driver_name or '—' }}</td>
+        <td style="font-weight:600;">{{ t.travel_date }}</td>
+        <td>{{ t.departure_time }}</td>
+        <td>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div style="height:6px;width:60px;background:#f1f5f9;border-radius:10px;">
+              <div style="height:6px;width:{{ (t.booked_count/t.total_seats*100)|int if t.total_seats else 0 }}%;background:{% if t.booked_count/t.total_seats > 0.8 %}var(--danger){% else %}var(--accent){% endif %};border-radius:10px;"></div>
+            </div>
+            <span style="font-size:12px;font-weight:600;">{{ t.booked_count }}/{{ t.total_seats }}</span>
+          </div>
+        </td>
+        <td><span class="badge-{{ t.status }}">{{ t.status|title }}</span></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

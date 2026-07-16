@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Ticket {{ booking.ticket_no }} — RapidRide{% endblock %}
+{% block content %}
+<div class="topbar">
+  <div><h1>Your Ticket</h1><div class="page-sub">{{ booking.from_city }} → {{ booking.to_city }}</div></div>
+  <a href="{{ url_for('dashboard') }}" class="btn-primary-custom" style="text-decoration:none;"><i class="bi bi-arrow-left"></i> Back</a>
+</div>
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div style="background:#0f172a;border-radius:24px;overflow:hidden;box-shadow:0 16px 48px rgba(15,23,42,0.2);">
+      <!-- TOP -->
+      <div style="padding:28px 32px;border-bottom:2px dashed rgba(255,255,255,0.1);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:20px;">
+          <div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.4);letter-spacing:2px;text-transform:uppercase;">RapidRide · E-Ticket</div>
+            <div style="font-size:32px;font-weight:800;color:#fff;margin-top:6px;letter-spacing:-0.5px;">
+              {{ booking.from_city }} <span style="color:#f97316;">→</span> {{ booking.to_city }}
+            </div>
+          </div>
+          <span class="badge-{{ booking.status }}">{{ booking.status|title }}</span>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+          {% for label, val in [('Date', booking.travel_date), ('Departs', booking.departure_time), ('Seat', booking.seat_no), ('Fare', '₹'~booking.fare|int)] %}
+          <div>
+            <div style="font-size:10px;color:rgba(255,255,255,0.4);text-transform:uppercase;letter-spacing:1px;">{{ label }}</div>
+            <div style="font-size:16px;font-weight:700;color:#fff;margin-top:3px;">{{ val }}</div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      <!-- BOTTOM -->
+      <div style="padding:24px 32px;display:flex;gap:24px;align-items:center;">
+        <div style="flex:1;">
+          <div style="display:grid;gap:10px;">
+            <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:rgba(255,255,255,0.4);">Passenger</span><span style="font-size:13px;font-weight:600;color:#fff;">{{ booking.passenger_name }}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:rgba(255,255,255,0.4);">Bus</span><span style="font-size:13px;font-weight:600;color:#fff;">{{ booking.bus_name }} ({{ booking.bus_no }})</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:rgba(255,255,255,0.4);">Driver</span><span style="font-size:13px;font-weight:600;color:#fff;">{{ booking.driver_name or '—' }}</span></div>
+            <div style="display:flex;justify-content:space-between;"><span style="font-size:12px;color:rgba(255,255,255,0.4);">Ticket No</span><span style="font-size:13px;font-weight:700;color:#f97316;font-family:monospace;">{{ booking.ticket_no }}</span></div>
+          </div>
+          {% if booking.stops %}
+          <div style="margin-top:14px;padding-top:14px;border-top:1px solid rgba(255,255,255,0.07);font-size:12px;color:rgba(255,255,255,0.4);line-height:1.8;">
+            <i class="bi bi-geo-alt me-1" style="color:#f97316;"></i>
+            {{ booking.from_city }} → {{ booking.stops }} → {{ booking.to_city }}
+          </div>
+          {% endif %}
+        </div>
+        {% if qr_data %}
+        <div style="background:#fff;border-radius:14px;padding:10px;flex-shrink:0;">
+          <img src="data:image/png;base64,{{ qr_data }}" width="110" height="110" alt="QR Code">
+          <div style="text-align:center;font-size:10px;color:var(--muted);margin-top:6px;">Scan at boarding</div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+    {% if booking.amenities %}
+    <div style="margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;">
+      {% for am in booking.amenities.split(',') %}<span style="background:#fff;border:1px solid var(--border);color:var(--muted);font-size:12px;padding:4px 12px;border-radius:20px;">{{ am.strip() }}</span>{% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

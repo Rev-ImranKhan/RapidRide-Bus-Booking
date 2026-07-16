@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block title %}Routes — RapidRide{% endblock %}
+{% block content %}
+<div class="topbar"><div><h1>Bus Routes</h1><div class="page-sub">{{ routes|length }} routes configured</div></div></div>
+<div class="row g-3">
+  <div class="col-md-4">
+    <div class="card-box p-4">
+      <h5 class="mb-3" style="font-size:15px;">Add New Route</h5>
+      <form method="POST" action="{{ url_for('add_route') }}">
+        <div class="mb-3"><label class="form-label">From City</label><input type="text" name="from_city" class="form-control" required placeholder="e.g. Bengaluru"></div>
+        <div class="mb-3"><label class="form-label">To City</label><input type="text" name="to_city" class="form-control" required placeholder="e.g. Mysuru"></div>
+        <div class="mb-3"><label class="form-label">Distance (km)</label><input type="number" name="distance_km" class="form-control" required placeholder="150"></div>
+        <div class="mb-3"><label class="form-label">Stops (comma separated)</label><input type="text" name="stops" class="form-control" placeholder="Channapatna, Mandya"></div>
+        <div class="mb-3"><label class="form-label">Base Fare (₹)</label><input type="number" name="base_fare" class="form-control" required placeholder="280"></div>
+        <button type="submit" class="btn-primary-custom w-100"><i class="bi bi-plus-circle"></i> Add Route</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-md-8">
+    <div class="card-box">
+      <div class="card-box-header"><h5><i class="bi bi-map me-2" style="color:var(--accent2);"></i>All Routes</h5></div>
+      <table class="data-table">
+        <thead><tr><th>Route</th><th>Distance</th><th>Stops</th><th>Fare</th></tr></thead>
+        <tbody>
+          {% for r in routes %}
+          <tr>
+            <td style="font-weight:700;">{{ r.from_city }} → {{ r.to_city }}</td>
+            <td>{{ r.distance_km }} km</td>
+            <td style="font-size:12px;color:var(--muted);">{{ r.stops }}</td>
+            <td style="font-weight:700;color:var(--accent);">₹{{ r.base_fare|int }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
